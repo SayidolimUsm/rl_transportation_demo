@@ -1,0 +1,90 @@
+Experiment Report: Multi-Agent MAPPO-lite for Static Goal Searching
+====================================================================
+
+Date: 2026-11-30
+Environment: MultiContinuousEnv (continuous 7x7 grid, partial observability)
+Goal Type: Static (uniform random per episode)
+Agents: 2
+
+Objective:
+  Train two cooperative agents to find a shared static goal.
+  Agents receive team reward (+1 if any reaches goal) and operate under
+  partial observability (each observes own position plus goal vector if
+  currently within sensor range).
+
+Method:
+  - Separate Actor networks per agent (MLP, hidden=64).
+  - Centralized Critic on concatenated agent observations.
+  - Shared team reward = sum of individual rewards (same for both).
+  - Per-agent GAE (identical due to shared critic & reward).
+  - PPO update (clip=0.2, K=4 epochs, minibatch=64).
+  - Learning rates: actor=1e-3, critic=1e-3.
+  - Entropy coefficient = 0.001.
+  - Training iterations: 40 (testing) or 100 (full).
+  - Rollout buffer T=2048, gamma=0.95, lambda=0.95.
+
+Partial Observability:
+  Each agent observes:
+    - Own current position (x, y)
+    - Goal position (x, y) if within Euclidean distance < STEP_SIZE
+    - Otherwise, goal vector replaced by zeros.
+  No explicit memory of visited locations.
+  Thus agents rely on policy learned from past experiences via hidden states
+  during rollout (but policy is feedforward MLP without recurrence).
+
+Evaluation:
+  - Greedy and stochastic evaluation over 300 episodes (seed 999).
+  - Metrics: success rate, mean successful episode length,
+    duplication ratio (same action chosen by both agents).
+  - Action distribution tracked per agent.
+  - Trajectories recorded for visual inspection.
+
+Integration of Logging & Visualization:
+  - Added visualize.py with plotting helpers:
+      * Training curves (success, return, losses, entropy, ratios)
+      * Evaluation metrics bar charts
+      * Agent trajectory plots
+  - Added utils/results_logger.py:
+      * ResultsSaver class to store history, trajectories, eval summaries,
+        and model checkpoints.
+  - All artifacts saved under: results/multi_continuous/experiment4_v0/seedX/
+
+Seed Variation:
+  Experiments run with seeds 0, 1, 2 (but testing seed 2 mainly).
+  Reported success rates:
+    - Seed 0: ~94% success (policy specializes corners)
+    - Seed 1: ~60% success (agents often converge to same side)
+    - Seed 999: ~94% success (consistent with seed 0)
+  This variability indicates symmetry-breaking and fixed-role specialization.
+
+Analysis of Failures:
+  Agents tend to learn corner-seeking behaviors:
+    - Agent 0 often goes bottom-left.
+    - Agent 1 often goes top-right.
+  When goal spawns outside these hotspots, agents may fail:
+    - Both continue fixed roles.
+    - Without memory or communication, they cannot reallocate dynamically.
+    - Duplication ratio remains high during failures (both choose same motion).
+  This is a classic partial-observability limitation: feedforward policies
+  cannot adapt to unseen goal positions if they are not within the learned
+  successful distribution.
+
+Next Steps (Moving Targets):
+  1. Modify environment to support moving goals (goal relocates after success).
+  2. Introduce recurrent policies (LSTM) or memory flags to handle dynamic
+     goal positions and task allocation.
+  3. Consider curriculum from static corners to arbitrary moving goals.
+  4. Evaluate success per sequential goal and collision/duplication metrics.
+
+Artifacts Saved:
+  - Training histories (CSV and JSON)
+  - Evaluation summaries (JSON)
+  - Trajectories (JSON)
+  - Trajectory plots (PNG)
+  - Model checkpoints (actor/critic .pt files)
+
+Conclusion:
+  The current static-goal cooperative setup achieves high success in many
+  seeds but fails due to lack of memory and dynamic role assignment.
+  The next experiment will introduce moving targets and recurrent memory
+  to improve generalization beyond fixed corner strategies.

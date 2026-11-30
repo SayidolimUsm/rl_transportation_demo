@@ -1,0 +1,13 @@
+{
+  "seeds": [
+    2
+  ],
+  "greedy_reach": 1.0,
+  "greedy_goals": 4.0,
+  "greedy_steps": 6.121666666666667,
+  "greedy_dup": 0.44377892730737817,
+  "stoch_reach": 1.0,
+  "stoch_goals": 4.0,
+  "stoch_steps": 5.778333333333333,
+  "stoch_dup": 0.38650129795212
+}
