@@ -25,6 +25,9 @@ Thumbs.db
 # *.pt
 # *.pth
 # *.ckpt
-# wandb/
-# data/
-# results/
+
+# Others:
+wandb/
+data/
+results/
+dsh-sandbox/
