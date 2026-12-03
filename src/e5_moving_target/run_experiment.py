@@ -63,8 +63,8 @@ def add_positions_to_episodes(trajectories):
 
 def main():
     config = Config(
-        iterations=40,          # quick test
-        seeds=(2,),
+        iterations=40,
+        seeds=(0,),
         n_agents=2,
     )
 
